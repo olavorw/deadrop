@@ -1,5 +1,6 @@
-import { API_URL } from './utils'
 import type { CreateDropResponse, DropResponse, DropMetadata, ErrorResponse, ChunkResponse } from '@deadrop/types'
+
+const API_BASE = '/api/drops'
 
 export async function createDrop(data: {
   encrypted_blob: string
@@ -15,7 +16,7 @@ export async function createDrop(data: {
   size: number
   total_chunks?: number
 }): Promise<CreateDropResponse> {
-  const res = await fetch(`${API_URL}/drops`, {
+  const res = await fetch(API_BASE, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -33,7 +34,7 @@ export async function uploadChunk(data: {
   encrypted_blob: string
   iv: string
 }): Promise<{ id: string; chunk_index: number }> {
-  const res = await fetch(`${API_URL}/drops/chunks`, {
+  const res = await fetch(`${API_BASE}/chunks`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -47,7 +48,7 @@ export async function uploadChunk(data: {
 
 export async function getDrop(id: string, password?: string): Promise<DropResponse> {
   if (password) {
-    const res = await fetch(`${API_URL}/drops/${id}/access`, {
+    const res = await fetch(`${API_BASE}/${id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password }),
@@ -59,7 +60,7 @@ export async function getDrop(id: string, password?: string): Promise<DropRespon
     return res.json()
   }
 
-  const res = await fetch(`${API_URL}/drops/${id}`)
+  const res = await fetch(`${API_BASE}/${id}`)
   if (!res.ok) {
     const err: ErrorResponse = await res.json()
     throw new Error(err.message ?? err.error)
@@ -68,7 +69,7 @@ export async function getDrop(id: string, password?: string): Promise<DropRespon
 }
 
 export async function getDropMeta(id: string): Promise<DropMetadata> {
-  const res = await fetch(`${API_URL}/drops/${id}/meta`)
+  const res = await fetch(`${API_BASE}/${id}/meta`)
   if (!res.ok) {
     const err: ErrorResponse = await res.json()
     throw new Error(err.message ?? err.error)
@@ -77,7 +78,7 @@ export async function getDropMeta(id: string): Promise<DropMetadata> {
 }
 
 export async function getChunks(id: string): Promise<{ chunks: ChunkResponse[] }> {
-  const res = await fetch(`${API_URL}/drops/${id}/chunks`)
+  const res = await fetch(`${API_BASE}/${id}/chunks`)
   if (!res.ok) {
     const err: ErrorResponse = await res.json()
     throw new Error(err.message ?? err.error)

@@ -12,10 +12,15 @@
   "dependencies": {
     "@deadrop/crypto": "workspace:*",
     "@deadrop/types": "workspace:*",
+    "@neondatabase/serverless": "^1.0.2",
+    "@vercel/blob": "^2.3.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "drizzle-orm": "^0.39.3",
     "lucide-react": "^0.472.0",
+    "nanoid": "^5.1.7",
     "next": "^15.3.0",
+    "postgres": "^3.4.8",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -28,8 +33,10 @@
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "drizzle-kit": "^0.30.6",
     "postcss": "^8.5.0",
     "tailwindcss": "^4.1.0",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "vitest": "^4.1.1"
   }
 }
