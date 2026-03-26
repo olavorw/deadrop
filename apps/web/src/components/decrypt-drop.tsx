@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { getDrop, getDropMeta, getChunks } from '@/lib/api'
-import { decrypt, decryptBinary, unwrapKey, base64ToArrayBuffer } from '@/lib/crypto'
+import { decrypt, decryptBinary, unwrapKey } from '@/lib/crypto'
 import { Button } from '@/components/ui/button'
 import { Lock, Unlock, Download, AlertTriangle, Copy, Check, KeyRound } from 'lucide-react'
 import type { DropMetadata } from '@deadrop/types'
@@ -50,27 +50,6 @@ export function DecryptDrop({ dropId }: DecryptDropProps) {
       })
   }, [dropId])
 
-  const resolveKey = async (): Promise<string> => {
-    const fragment = window.location.hash.slice(1)
-
-    if (meta?.password_protected && password) {
-      // Fragment contains wrappedKey.wrapIv — need to unwrap with password
-      const dotIndex = fragment.lastIndexOf('.')
-      if (dotIndex === -1) throw new Error('Invalid key format in URL')
-      const wrappedKey = fragment.slice(0, dotIndex)
-      const wrapIv = fragment.slice(dotIndex + 1)
-
-      // We also need the salt from the drop response
-      const drop = await getDrop(dropId, password)
-      if (!drop.salt) throw new Error('Missing salt for password-protected drop')
-
-      const dataKey = await unwrapKey(wrappedKey, password, drop.salt, wrapIv)
-      return { key: dataKey, drop } as any
-    }
-
-    return fragment
-  }
-
   const handleDecrypt = async (providedPassword?: string) => {
     const pw = providedPassword ?? password
     setState('decrypting')
@@ -90,10 +69,11 @@ export function DecryptDrop({ dropId }: DecryptDropProps) {
 
         try {
           drop = await getDrop(dropId, pw)
-        } catch (err: any) {
+        } catch (err: unknown) {
           if (
-            err.message?.includes('Incorrect password') ||
-            err.message?.includes('password')
+            err instanceof Error &&
+            (err.message?.includes('Incorrect password') ||
+            err.message?.includes('password'))
           ) {
             setPasswordError('Wrong password')
             setState('password_prompt')
@@ -118,8 +98,7 @@ export function DecryptDrop({ dropId }: DecryptDropProps) {
       // Handle chunked drops
       if (drop.metadata.total_chunks > 0) {
         // Decrypt header to get file info
-        const headerJson = await decrypt(drop.encrypted_blob, key, drop.iv)
-        const header = JSON.parse(headerJson)
+        await decrypt(drop.encrypted_blob, key, drop.iv)
 
         // Download and decrypt all chunks
         const { chunks } = await getChunks(dropId)

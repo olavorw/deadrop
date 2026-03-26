@@ -81,7 +81,7 @@ app.post('/chunks', createLimiter, zValidator('json', CreateChunkRequest), async
 
 // Get a drop by ID (with optional password verification)
 app.post('/:id/access', readLimiter, zValidator('json', DropAccessRequest), async (c) => {
-  const id = c.req.param('id')
+  const id = c.req.param('id')!
   const { password } = c.req.valid('json')
 
   const drop = await db.query.drops.findFirst({
@@ -150,7 +150,7 @@ app.post('/:id/access', readLimiter, zValidator('json', DropAccessRequest), asyn
 
 // Legacy GET access (no password)
 app.get('/:id', readLimiter, async (c) => {
-  const id = c.req.param('id')
+  const id = c.req.param('id')!
 
   const drop = await db.query.drops.findFirst({
     where: eq(drops.id, id),
@@ -209,7 +209,7 @@ app.get('/:id', readLimiter, async (c) => {
 
 // Get chunks for a drop
 app.get('/:id/chunks', readLimiter, async (c) => {
-  const id = c.req.param('id')
+  const id = c.req.param('id')!
 
   const drop = await db.query.drops.findFirst({
     where: eq(drops.id, id),
@@ -240,7 +240,7 @@ app.get('/:id/chunks', readLimiter, async (c) => {
 
 // Get drop metadata only (doesn't count as a view)
 app.get('/:id/meta', readLimiter, async (c) => {
-  const id = c.req.param('id')
+  const id = c.req.param('id')!
 
   const drop = await db.query.drops.findFirst({
     where: eq(drops.id, id),
@@ -272,7 +272,7 @@ app.get('/:id/meta', readLimiter, async (c) => {
 
 // Delete a drop
 app.delete('/:id', async (c) => {
-  const id = c.req.param('id')
+  const id = c.req.param('id')!
   await db.delete(drops).where(eq(drops.id, id))
   return c.json({ deleted: true })
 })
